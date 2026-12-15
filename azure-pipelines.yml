@@ -1,0 +1,61 @@
+trigger:
+  branches:
+    include: [main]
+pr:
+  branches:
+    include: [main]
+variables:
+  - group: web-config
+pool:
+  name: Linux-Build
+stages:
+  - stage: Build
+    jobs:
+      - job: Build
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: "20.x"
+          - task: Npm@1
+            inputs:
+              command: ci
+          - script: npm run build && npm test -- --ci
+            displayName: Build and test
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: dist
+              artifact: web
+  - stage: Deploy_dev
+    dependsOn: Build
+    jobs:
+      - deployment: Deploy
+        environment: dev
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: S3Upload@1
+                  inputs:
+                    awsCredentials: aws-nonprod
+                    bucketName: $(WEB_BUCKET_DEV)
+                    sourceFolder: $(Pipeline.Workspace)/web
+  - stage: Deploy_prod
+    dependsOn: Deploy_dev
+    jobs:
+      - deployment: Deploy
+        environment: prod
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: S3Upload@1
+                  inputs:
+                    awsCredentials: aws-prod
+                    bucketName: $(WEB_BUCKET_PROD)
+                    sourceFolder: $(Pipeline.Workspace)/web
+                - task: AWSCLI@1
+                  inputs:
+                    awsCredentials: aws-prod
+                    awsCommand: cloudfront
+                    awsSubCommand: create-invalidation
+                    awsArguments: --distribution-id $(CDN_ID_PROD) --paths "/*"
