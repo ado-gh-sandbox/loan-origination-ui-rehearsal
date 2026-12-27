@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy-dev:
-    uses: contoso-bank/platform-workflows/.github/workflows/static-web.yml@v1
+    uses: ado-gh-sandbox/platform-workflows/.github/workflows/static-web.yml@v1
     with:
       node-version: "20"
       build-dir: dist
@@ -26,7 +26,7 @@ jobs:
     secrets: inherit
   deploy-prod:
     needs: [deploy-dev]
-    uses: contoso-bank/platform-workflows/.github/workflows/static-web.yml@v1
+    uses: ado-gh-sandbox/platform-workflows/.github/workflows/static-web.yml@v1
     with:
       node-version: "20"
       build-dir: dist
