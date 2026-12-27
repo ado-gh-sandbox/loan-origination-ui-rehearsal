@@ -1,0 +1,13 @@
+# Repository settings for the standard workflow. Written by Pipeline Factory.
+# Edit values here and regenerate; the factory re-renders the workflow from them.
+standard: enterprise-aws@1.0.0
+type: static-web
+replaces: [loan-origination-ui-ci]
+settings:
+  build_dir: dist
+  node_version: '20'
+environments:
+  dev: {role: gh-loan-origination-ui-dev, reviewers: []}
+  prod: {role: gh-loan-origination-ui-prod, reviewers: [chandrakanth-naik, change-management]}
+decisions:
+  - {id: D08, capability: pool.self-hosted, decision: map, rule: R-01}
